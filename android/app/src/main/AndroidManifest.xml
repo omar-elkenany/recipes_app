@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- التطبيق بيجيب الوصفات من TheMealDB، فلازم إذن الإنترنت في نسخة الـrelease كمان. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="مطبخي"
         android:name="${applicationName}"
