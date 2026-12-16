@@ -178,9 +178,20 @@ flutter build apk --release
    `C:\Users\<اسمك>\.gradle\wrapper\dists\gradle-9.5.0-all\` (ويندوز) أو
    `~/.gradle/wrapper/dists/` (ماك ولينكس). لو لقيت فولدر جواه ملف `.part` أو `.lck`،
    امسح الفولدر ده وجرب تاني، هينزّل من الأول نضيف.
-3. **نزّل الـGradle بنفسك:** الرابط في `android/gradle/wrapper/gradle-wrapper.properties`
-   (`distributionUrl`). نزّل نفس الملف `gradle-9.5.0-all.zip` بأي برنامج تحميل بيكمّل لوحده،
-   وحطه مكان الفولدر اللي فوق بدل التنزيل التلقائي.
+3. **نزّل الـGradle بنفسك أو من مرآة — بس اقفل التنزيل ببصمة (مهم):**
+   الملف اللي المشروع بيطلبه هو `gradle-9.5.0-all.zip` وبصمته الرسمية (من
+   <https://gradle.org/release-checksums/>) هي:
+   `a3c4ba4aca8f0075688b9c5b18939fd28e8cb4357c227da5c1d9f38343791439`
+   — وهي متسجلة بالفعل في `gradle-wrapper.properties` في السطر `distributionSha256Sum`،
+   فجرادل بيرفض أي ملف مش مطابق للبصمة دي، حتى لو جاي من مرآة.
+   لو غيّرت `distributionUrl` لمرآة (أو للنسخة الأخف `-bin`)، لازم تغيّر `distributionSha256Sum`
+   معاها لبصمة نفس الملف بالظبط:
+   - `gradle-9.5.0-all.zip` → `a3c4ba4aca8f0075688b9c5b18939fd28e8cb4357c227da5c1d9f38343791439`
+   - `gradle-9.5.0-bin.zip` → `553c78f50dafcd54d65b9a444649057857469edf836431389695608536d6b746`
+   والبصمات الرسمية موجودة دايماً على `https://services.gradle.org/distributions/<اسم الملف>.sha256`
+   أو في صفحة <https://gradle.org/release-checksums/>.
+   ولو كنت بنيت قبل كده من مرآة من غير البصمة: يا تتأكد من الـzip بنفسك (`certutil -hashfile gradle-9.5.0-all.zip SHA256`
+   في ويندوز)، يا تمسح فولدر الـdists وتنزّل تاني بعد ما تحط البصمة.
 4. **بديل من غير ما تبني على جهازك:** في الريبو ملف
    `.github/workflows/build-apk.yml` بيبني الـAPK على GitHub Actions.
    من صفحة الريبو: تبويب **Actions** → **Build Android APK** → **Run workflow**،
