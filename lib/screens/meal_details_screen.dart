@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/i18n/app_strings.dart';
 import '../models/meal_details.dart';
 import '../models/meal_summary.dart';
 import '../providers/details_providers.dart';
@@ -50,7 +51,7 @@ class MealDetailsScreen extends ConsumerWidget {
           SliverToBoxAdapter(
             child: AsyncValueView<MealDetails>(
               value: details,
-              loadingLabel: 'بنجيب تفاصيل الوصفة...',
+              loadingLabel: AppStrings.of(context).loadingDetails,
               onRetry: () => ref.invalidate(mealDetailsProvider(mealId)),
               builder: (BuildContext context, MealDetails data) =>
                   MealDetailsBody(details: data),

@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/i18n/app_strings.dart';
+
 import '../models/meal_summary.dart';
 import '../providers/auth_controller.dart';
 import '../screens/favorites_screen.dart';
@@ -69,7 +71,9 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
     errorBuilder: (BuildContext context, GoRouterState state) => Scaffold(
-      body: Center(child: Text('الصفحة مش موجودة: ${state.uri}')),
+      body: Center(
+        child: Text('${AppStrings.of(context).notFoundPage}: ${state.uri}'),
+      ),
     ),
   );
 

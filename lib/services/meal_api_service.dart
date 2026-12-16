@@ -25,6 +25,16 @@ class MealApiService {
     return _readMealList(body);
   }
 
+  /// وصفات مطبخ معين، زي Egypt. TheMealDB بتدعم الفلترة دي عن طريق
+  /// filter.php?a=<area>، والمناطق زي Egyptian و Moroccan و Turkish.
+  Future<List<MealSummary>> getMealsByArea(String area) async {
+    final Map<String, dynamic> body = await _getJson(
+      'filter.php',
+      query: <String, dynamic>{'a': area},
+    );
+    return _readMealList(body);
+  }
+
   Future<List<MealSummary>> getMealsByCategory(String category) async {
     final Map<String, dynamic> body = await _getJson(
       'filter.php',
@@ -40,7 +50,7 @@ class MealApiService {
     );
     final Map<String, dynamic>? meal = _firstMeal(body);
     if (meal == null) {
-      throw const ApiException('مش لاقيين الوصفة دي، يمكن اتشالت من الموقع.');
+      throw const ApiException(ApiErrorCode.mealMissing);
     }
     return MealDetails.fromJson(meal);
   }
@@ -52,7 +62,7 @@ class MealApiService {
     );
     final Map<String, dynamic>? meal = _firstMeal(body);
     if (meal == null) {
-      throw const ApiException('مش لاقيين الوصفة دي.');
+      throw const ApiException(ApiErrorCode.mealMissing);
     }
     return MealSummary.fromJson(meal);
   }
@@ -88,7 +98,7 @@ class MealApiService {
         final dynamic decoded = jsonDecode(data);
         if (decoded is Map<String, dynamic>) return decoded;
       }
-      throw const ApiException('رد السيرفر مش بالشكل المتوقع.');
+      throw const ApiException(ApiErrorCode.malformed);
     } on DioException catch (error) {
       throw mapDioException(error);
     }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/i18n/app_strings.dart';
 import '../providers/favorites_controller.dart';
 
 /// زرار القلب. بياخد حالته من الـprovider،
@@ -20,9 +21,10 @@ class FavoriteToggleButton extends ConsumerWidget {
     final bool isFavorite =
         ref.watch(favoritesControllerProvider).contains(mealId);
     final ColorScheme scheme = Theme.of(context).colorScheme;
+    final AppStrings s = AppStrings.of(context);
 
     return Tooltip(
-      message: isFavorite ? 'شيل من المفضلة' : 'ضيف للمفضلة',
+      message: isFavorite ? s.removeFromFavorites : s.addToFavorites,
       child: Material(
         color: scheme.surface.withValues(alpha: 0.92),
         shape: const CircleBorder(),

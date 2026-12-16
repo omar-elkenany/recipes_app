@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/i18n/app_strings.dart';
 import '../models/meal_summary.dart';
 import '../providers/details_providers.dart';
 import '../router/app_routes.dart';
@@ -15,20 +16,21 @@ class FavoritesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final AppStrings s = AppStrings.of(context);
     final AsyncValue<List<MealSummary>> favorites =
         ref.watch(favoriteMealsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('المفضلة')),
+      appBar: AppBar(title: Text(s.favoritesTitle)),
       body: AsyncValueView<List<MealSummary>>(
         value: favorites,
-        loadingLabel: 'بنجيب المفضلة...',
+        loadingLabel: s.loadingFavorites,
         onRetry: () => ref.invalidate(favoriteMealsProvider),
         isEmptyCheck: (List<MealSummary> data) => data.isEmpty,
         emptyBuilder: (BuildContext context) => EmptyView(
-          title: 'لسه مفيش مفضلة',
-          message: 'دوس على القلب في أي وصفة، وهتلاقيها هنا حتى بعد ما تقفل التطبيق.',
-          actionLabel: 'اختار وصفات',
+          title: s.favoritesEmptyTitle,
+          message: s.favoritesEmptyMessage,
+          actionLabel: s.favoritesEmptyAction,
           onAction: () => context.goNamed(AppRoutes.homeName),
         ),
         builder: (BuildContext context, List<MealSummary> data) {

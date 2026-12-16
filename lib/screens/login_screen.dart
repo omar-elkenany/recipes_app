@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/i18n/app_strings.dart';
 import '../core/utils/validators.dart';
 import '../providers/auth_controller.dart';
 import '../widgets/app_text_field.dart';
@@ -52,6 +53,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final AppStrings s = AppStrings.of(context);
 
     return Scaffold(
       body: SafeArea(
@@ -68,14 +70,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     Image.asset(AppConstants.logoAsset, height: 108),
                     const SizedBox(height: 20),
                     Text(
-                      AppConstants.appName,
+                      s.appName,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.headlineMedium
                           ?.copyWith(fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'سجل دخولك عشان تشوف الوصفات وتحفظ اللي يعجبك',
+                      s.loginSubtitle,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
@@ -84,25 +86,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(height: 28),
                     AppTextField(
                       controller: _emailController,
-                      label: 'الإيميل',
-                      hint: 'example@mail.com',
+                      label: s.emailLabel,
+                      hint: s.emailHint,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
-                      validator: Validators.email,
+                      validator: (String? value) => Validators.email(value, s),
                       prefixIcon: const Icon(Icons.alternate_email_rounded),
                     ),
                     const SizedBox(height: 16),
                     AppTextField(
                       controller: _passwordController,
-                      label: 'الباسورد',
-                      hint: '٦ حروف على الأقل',
+                      label: s.passwordLabel,
+                      hint: s.passwordHint,
                       obscureText: _obscurePassword,
                       textInputAction: TextInputAction.done,
-                      validator: Validators.password,
+                      validator: (String? value) => Validators.password(value, s),
                       prefixIcon: const Icon(Icons.lock_outline_rounded),
                       onFieldSubmitted: (String _) => _submit(),
                       suffixIcon: IconButton(
-                        tooltip: _obscurePassword ? 'إظهار' : 'إخفاء',
+                        tooltip: _obscurePassword ? s.showPassword : s.hidePassword,
                         onPressed: () => setState(
                           () => _obscurePassword = !_obscurePassword,
                         ),
@@ -115,14 +117,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     const SizedBox(height: 24),
                     PrimaryButton(
-                      label: 'دخول',
+                      label: s.loginButton,
                       icon: Icons.login_rounded,
                       isLoading: _isSubmitting,
                       onPressed: _submit,
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      'مفيش تسجيل حقيقي هنا: أي إيميل شكله صح وأي باسورد ٦ حروف أو أكتر هيشتغل.',
+                      s.loginDemoNote,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,

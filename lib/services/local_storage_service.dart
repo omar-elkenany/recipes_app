@@ -24,6 +24,13 @@ class LocalStorageService {
 
   bool get isDarkMode => _preferences.getBool(AppConstants.darkModeKey) ?? false;
 
+  String get languageCode =>
+      _preferences.getString(AppConstants.languageKey) ?? 'ar';
+
+  Future<void> saveLanguage(String code) {
+    return _preferences.setString(AppConstants.languageKey, code);
+  }
+
   Future<void> saveDarkMode(bool value) {
     return _preferences.setBool(AppConstants.darkModeKey, value);
   }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/i18n/app_strings.dart';
 import '../models/meal_category.dart';
 import '../providers/details_providers.dart';
 
@@ -17,6 +18,7 @@ class CategoryFilterBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final AppStrings s = AppStrings.of(context);
     final AsyncValue<List<MealCategory>> categories =
         ref.watch(categoriesProvider);
     final List<MealCategory> items = categories.value ?? const <MealCategory>[];
@@ -35,7 +37,7 @@ class CategoryFilterBar extends ConsumerWidget {
         itemBuilder: (BuildContext context, int index) {
           if (index == 0) {
             return ChoiceChip(
-              label: const Text('الكل'),
+              label: Text(s.allCategories),
               selected: selectedCategory == null,
               onSelected: (bool _) => onSelected(null),
             );

@@ -2,13 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/constants/app_constants.dart';
+import '../core/i18n/app_strings.dart';
 import '../models/meal_summary.dart';
 import '../providers/auth_controller.dart';
 import '../providers/meals_controller.dart';
 import '../router/app_routes.dart';
+import '../widgets/area_filter_bar.dart';
 import '../widgets/async_value_view.dart';
 import '../widgets/category_filter_bar.dart';
+import '../widgets/language_toggle_button.dart';
 import '../widgets/meal_grid.dart';
 import '../widgets/search_field.dart';
 import '../widgets/state_views.dart';
@@ -29,6 +31,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   final ScrollController _scrollController = ScrollController();
 
   String? _selectedCategory;
+  String? _selectedArea;
   int _visibleCount = _pageSize;
   bool _isLoadingMore = false;
 
@@ -77,6 +80,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     FocusScope.of(context).unfocus();
     setState(() {
       _selectedCategory = null;
+      _selectedArea = null;
       _visibleCount = _pageSize;
       _isLoadingMore = false;
     });
@@ -86,15 +90,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Future<void> _selectCategory(String? category) async {
     setState(() {
       _selectedCategory = category;
+      _selectedArea = null;
       _visibleCount = _pageSize;
       _isLoadingMore = false;
     });
     await ref.read(mealsControllerProvider.notifier).selectCategory(category);
   }
 
+  /// اختيار مطبخ (زي مصر) بيستخدم area في الـAPI.
+  Future<void> _selectArea(String? area) async {
+    setState(() {
+      _selectedArea = area;
+      _selectedCategory = null;
+      _visibleCount = _pageSize;
+      _isLoadingMore = false;
+    });
+    await ref.read(mealsControllerProvider.notifier).selectArea(area);
+  }
+
   Future<void> _resetFilters() async {
     setState(() {
       _selectedCategory = null;
+      _selectedArea = null;
       _visibleCount = _pageSize;
     });
     await ref.read(mealsControllerProvider.notifier).search('');
@@ -118,31 +135,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final AsyncValue<List<MealSummary>> meals =
         ref.watch(mealsControllerProvider);
     final String? email = ref.watch(authControllerProvider).email;
+    final AppStrings s = AppStrings.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(AppConstants.appName),
+        title: Text(s.appName),
         actions: <Widget>[
+          const LanguageToggleButton(),
           const ThemeToggleButton(),
           IconButton(
-            tooltip: 'المفضلة',
+            tooltip: s.favoritesTooltip,
             onPressed: () => context.pushNamed(AppRoutes.favoritesName),
             icon: const Icon(Icons.favorite_rounded),
           ),
           PopupMenuButton<String>(
-            tooltip: 'حسابي',
+            tooltip: s.accountTooltip,
             onSelected: (String value) {
               if (value == 'logout') _signOut();
             },
             itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
               PopupMenuItem<String>(
                 enabled: false,
-                child: Text(email ?? 'مستخدم'),
+                child: Text(email ?? s.userFallback),
               ),
               const PopupMenuDivider(),
-              const PopupMenuItem<String>(
+              PopupMenuItem<String>(
                 value: 'logout',
-                child: Text('تسجيل خروج'),
+                child: Text(s.signOut),
               ),
             ],
           ),
@@ -154,6 +173,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
               child: SearchField(onSubmitted: _runSearch),
+            ),
+            AreaFilterBar(
+              selectedArea: _selectedArea,
+              onSelected: _selectArea,
             ),
             CategoryFilterBar(
               selectedCategory: _selectedCategory,
@@ -172,12 +195,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       value: meals,
       onRetry: () => ref.read(mealsControllerProvider.notifier).retry(),
       isEmptyCheck: (List<MealSummary> data) => data.isEmpty,
-      emptyBuilder: (BuildContext context) => EmptyView(
-        title: 'مفيش نتايج',
-        message: 'مفيش وصفات بالاسم ده. جرب كلمة تانية أو اختار قسم من فوق.',
-        actionLabel: 'رجّع كل الوصفات',
-        onAction: _resetFilters,
-      ),
+      emptyBuilder: (BuildContext context) {
+        final AppStrings s = AppStrings.of(context);
+        return EmptyView(
+          title: s.noResultsTitle,
+          message: s.noResultsMessage,
+          actionLabel: s.resetFilters,
+          onAction: _resetFilters,
+        );
+      },
       builder: (BuildContext context, List<MealSummary> data) {
         final List<MealSummary> visible = data.take(_visibleCount).toList();
         return RefreshIndicator(

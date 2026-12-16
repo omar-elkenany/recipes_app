@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/i18n/app_strings.dart';
 import '../core/utils/error_messages.dart';
 import 'state_views.dart';
 
@@ -35,12 +36,13 @@ class AsyncValueView<T> extends StatelessWidget {
   }
 
   Widget _buildContent(BuildContext context) {
+    final AppStrings strings = AppStrings.of(context);
     if (value.hasError) {
       return Center(
         key: const ValueKey<String>('error'),
         child: SingleChildScrollView(
           child: ErrorView(
-            message: describeError(value.error!),
+            message: describeError(value.error!, strings),
             onRetry: onRetry,
           ),
         ),
@@ -52,7 +54,7 @@ class AsyncValueView<T> extends StatelessWidget {
       return Center(
         key: const ValueKey<String>('loading'),
         child: SingleChildScrollView(
-          child: LoadingView(label: loadingLabel ?? 'بنجهز الوصفات...'),
+          child: LoadingView(label: loadingLabel ?? strings.loadingMeals),
         ),
       );
     }
@@ -62,9 +64,9 @@ class AsyncValueView<T> extends StatelessWidget {
         key: const ValueKey<String>('empty'),
         child: SingleChildScrollView(
           child: emptyBuilder?.call(context) ??
-              const EmptyView(
-                title: 'مفيش حاجة هنا',
-                message: 'جرب تدور على حاجة تانية.',
+              EmptyView(
+                title: strings.emptyTitle,
+                message: strings.emptyMessage,
               ),
         ),
       );

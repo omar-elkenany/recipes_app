@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/i18n/app_strings.dart';
 import '../models/meal_details.dart';
 import 'section_header.dart';
 
@@ -12,6 +13,7 @@ class MealDetailsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final AppStrings s = AppStrings.of(context);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
@@ -37,21 +39,21 @@ class MealDetailsBody extends StatelessWidget {
                 _InfoChip(icon: Icons.public_rounded, label: details.area!),
               _InfoChip(
                 icon: Icons.format_list_bulleted_rounded,
-                label: 'عدد المكوّنات: ${details.ingredients.length}',
+                label: s.ingredientsCount(details.ingredients.length),
               ),
             ],
           ),
           const SizedBox(height: 24),
-          const SectionHeader(
-            title: 'المقادير',
+          SectionHeader(
+            title: s.ingredientsTitle,
             icon: Icons.shopping_basket_outlined,
           ),
           ...details.ingredients.map(
             (Ingredient ingredient) => _IngredientRow(ingredient: ingredient),
           ),
           const SizedBox(height: 24),
-          const SectionHeader(
-            title: 'طريقة التحضير',
+          SectionHeader(
+            title: s.stepsTitle,
             icon: Icons.menu_book_outlined,
           ),
           ListView.builder(

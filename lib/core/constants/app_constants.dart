@@ -13,6 +13,7 @@ class AppConstants {
   static const String userEmailKey = 'user_email';
   static const String favoritesKey = 'favorite_meal_ids';
   static const String darkModeKey = 'dark_mode';
+  static const String languageKey = 'app_language';
 
   static const String logoAsset = 'assets/images/app_logo.png';
   static const String emptyStateAsset = 'assets/images/empty_state.png';

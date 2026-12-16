@@ -3,7 +3,8 @@
 تطبيق موبايل مكتوب بـFlutter بيعرض وصفات أكل حقيقية من **TheMealDB**، مع تسجيل دخول،
 بحث، تصفية بالأقسام، صفحة تفاصيل لكل وصفة، وقائمة مفضلة بتفضل محفوظة على الجهاز.
 
-الواجهة كلها عربي واتجاهها RTL، وفيها وضع ليلي بيتحفظ.
+الواجهة **عربي وإنجليزي** (زرار 🌐 في الشريط العلوي بتبدّل اللغة، والاتجاه بيتقلب لوحده: عربي RTL وإنجليزي LTR)،
+وفيها **فلترة بالمطبخ** — أولها المطبخ المصري — ووضع ليلي بيتحفظ.
 
 ---
 
@@ -22,8 +23,8 @@
 ## فكرة التطبيق
 
 المستخدم بيسجل دخول (تسجيل تجريبي محلي)، بيشوف شبكة وصفات من الـAPI، بيدور باسم وصفة،
-بيفلتر بقسم (Beef / Chicken / Dessert ...)، بيدوس على أي وصفة فيشوف مكوناتها وخطوات تحضيرها،
-وبيضيف اللي يعجبه للمفضلة. المفضلة والوضع الليلي وتسجيل الدخول كلهم محفوظين
+بيفلتر بقسم (Beef / Chicken / Dessert ...) أو بمطبخ (**مصري** مثلاً)، بيدوس على أي وصفة فيشوف
+مكوناتها وخطوات تحضيرها، وبيضيف اللي يعجبه للمفضلة. المفضلة والوضع الليلي وتسجيل الدخول كلهم محفوظين
 بـ`shared_preferences` وبيفضلوا بعد ما يقفل التطبيق.
 
 ### الـAPI
@@ -66,6 +67,7 @@
 | `mealApiServiceProvider` | `Provider` | كلاس الـAPI. |
 | `authControllerProvider` | `NotifierProvider` | مسجل داخل ولا لأ، ومين المستخدم + `signIn` / `signOut`. |
 | `themeControllerProvider` | `NotifierProvider` | الوضع الليلي (بيتحفظ). |
+| `localeControllerProvider` | `NotifierProvider` | لغة التطبيق: عربي/إنجليزي (بتتحفظ). |
 | `favoritesControllerProvider` | `NotifierProvider` | مجموعة IDs المفضلة + `toggle`. |
 | `mealsControllerProvider` | `AsyncNotifierProvider` | قايمة الوصفات + البحث والفلترة والـretry. |
 | `categoriesProvider` | `FutureProvider` | أقسام الأكل. |
@@ -91,7 +93,8 @@ lib/
 ├── main.dart                  # نقطة البداية + تجهيز SharedPreferences
 ├── app.dart                   # MaterialApp.router والثيم واللغة
 ├── core/
-│   ├── constants/             # النصوص والمسارات الثابتة
+│   ├── constants/             # المسارات والثوابت
+│   ├── i18n/                  # AppStrings: كل نصوص الواجهة عربي وإنجليزي
 │   ├── network/               # dio client + تحويل DioException لرسائل
 │   ├── theme/                 # ThemeData + AppPalette (ThemeExtension)
 │   └── utils/                 # validators + مساعدات JSON + رسائل الأخطاء
@@ -127,6 +130,8 @@ test/                          # اختبارات unit + widget
 | shared_preferences | تسجيل الدخول + المفضلة + الوضع الليلي، كلهم بيفضلوا بعد إغلاق التطبيق. |
 | ThemeData | `lib/core/theme/app_theme.dart`، ومفيش لون مكتوب جوه أي ويدجت. |
 | صور محلية | `assets/images/app_logo.png` و`assets/images/empty_state.png` بـ`Image.asset` ومسجلين في `pubspec.yaml`. |
+| لغة مزدوجة | `AppStrings` + `LocalizationsDelegate` في `lib/core/i18n/`، والاختيار بيتحفظ في `shared_preferences`. |
+| فلترة بالمطبخ | `AreaFilterBar` + `MealApiService.getMealsByArea('Egypt')` على `filter.php?a=Egypt`. |
 | جودة الكود | فولدرات منظمة، ويدجتس صغيرة، `const`، `super.key`، كلاسات `_State` خاصة، و`dispose` لكل controller. |
 
 ### ملاحظة عن الـPagination
@@ -154,6 +159,13 @@ TheMealDB مش بتدعم باراميتر `page`، فالباجينيشن هن�
 ```
 flutter build apk --release
 ```
+
+### لو التطبيق قال "مفيش اتصال بالإنترنت" وهو متصل
+
+ده كان عطل حقيقي في أول نسخة: ملف `android/app/src/main/AndroidManifest.xml` مكانش فيه
+`<uses-permission android:name="android.permission.INTERNET"/>`. فلاتر بتحط الإذن ده في
+`debug` و`profile` بس، فالتطبيق في وضع التطوير كان شغال، ونسخة الـrelease مكانتش بتعرف
+تعمل أي طلب شبكة. الإذن اتضاف، ولو رجعت المشكلة تاني أول حاجة تتأكد منها هي السطر ده.
 
 ### لو البناء وقف وهو بينزّل Gradle
 

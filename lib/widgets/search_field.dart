@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/i18n/app_strings.dart';
+
 /// خانة البحث. هي StatefulWidget لأنها هي اللي بتملك الـcontroller
 /// وهي اللي بتعمله dispose.
 class SearchField extends StatefulWidget {
@@ -26,15 +28,16 @@ class _SearchFieldState extends State<SearchField> {
 
   @override
   Widget build(BuildContext context) {
+    final AppStrings s = AppStrings.of(context);
     return TextField(
       controller: _controller,
       textInputAction: TextInputAction.search,
       onSubmitted: (String value) => widget.onSubmitted(value),
       decoration: InputDecoration(
-        hintText: 'دور على وصفة... زي chicken أو pasta',
+        hintText: s.searchHint,
         prefixIcon: const Icon(Icons.search_rounded),
         suffixIcon: IconButton(
-          tooltip: 'بحث',
+          tooltip: s.searchTooltip,
           onPressed: _submit,
           icon: const Icon(Icons.arrow_forward_rounded),
         ),
