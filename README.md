@@ -155,6 +155,25 @@ TheMealDB مش بتدعم باراميتر `page`، فالباجينيشن هن�
 flutter build apk --release
 ```
 
+### لو البناء وقف وهو بينزّل Gradle
+
+ده أشهر عطل، والسبب النت مش الكود: أول بناء بينزّل Gradle (حوالي 150 ميجا) وحاجات الأندرويد،
+ولو النت قطع في النص البناء بيفشل وبيتكلم عن `Could not download` أو `Connection reset`.
+
+1. **جرب تاني الأول** — Gradle بيكمّل من اللي اتنزّل، فغالبًا المرة التانية بتنجح.
+   من Android Studio: **Build → Flutter → Build APK(s)** تاني، أو من Terminal: `flutter build apk --release`.
+2. **شوف الكاش فين:** الملفات الناقصة بتتحفظ في
+   `C:\Users\<اسمك>\.gradle\wrapper\dists\gradle-9.5.0-all\` (ويندوز) أو
+   `~/.gradle/wrapper/dists/` (ماك ولينكس). لو لقيت فولدر جواه ملف `.part` أو `.lck`،
+   امسح الفولدر ده وجرب تاني، هينزّل من الأول نضيف.
+3. **نزّل الـGradle بنفسك:** الرابط في `android/gradle/wrapper/gradle-wrapper.properties`
+   (`distributionUrl`). نزّل نفس الملف `gradle-9.5.0-all.zip` بأي برنامج تحميل بيكمّل لوحده،
+   وحطه مكان الفولدر اللي فوق بدل التنزيل التلقائي.
+4. **بديل من غير ما تبني على جهازك:** في الريبو ملف
+   `.github/workflows/build-apk.yml` بيبني الـAPK على GitHub Actions.
+   من صفحة الريبو: تبويب **Actions** → **Build Android APK** → **Run workflow**،
+   وبعد ما يخلص نزّل الملف من **Artifacts** تحت اسم `app-release-apk`.
+
 ### رفع المشروع على GitHub
 
 - **GitHub Desktop** أسهل طريقة: Add local repository → اختار فولدر المشروع → Publish repository →
